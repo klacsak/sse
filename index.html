@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Diákcsoport kezelő</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    textarea, input, button { margin: 10px 0; width: 100%; padding: 8px; }
+    .output { margin-top: 20px; white-space: pre-wrap; background: #f0f0f0; padding: 10px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Diákcsoport kezelő</h1>
+  <label for="names">Írd be a diákok nevét, egy sorba egyet:</label>
+  <textarea id="names" rows="10" placeholder="Pl.:\nAnna\nBéla\nCsaba\n..."></textarea>
+
+  <button onclick="shuffleNames()">1️⃣ Véletlensorrend</button>
+  <button onclick="groupNames()">2️⃣ Véletlen csoportok</button>
+  <input type="number" id="groupSize" placeholder="Csoportméret (pl. 3)">
+  <button onclick="drawOne()">3️⃣ Egy tanuló kisorsolása</button>
+
+  <div class="output" id="output"></div>
+
+  <script>
+    function getNames() {
+      return document.getElementById('names').value
+        .split('\n')
+        .map(name => name.trim())
+        .filter(name => name.length > 0);
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function shuffleNames() {
+      const names = getNames();
+      const shuffled = shuffle([...names]);
+      document.getElementById('output').textContent = "Véletlensorrend:\n" + shuffled.join('\n');
+    }
+
+    function groupNames() {
+      const names = shuffle(getNames());
+      const groupSize = parseInt(document.getElementById('groupSize').value);
+      if (!groupSize || groupSize < 1) {
+        alert("Adj meg egy érvényes csoportméretet!");
+        return;
+      }
+      let output = "Csoportok:\n";
+      for (let i = 0; i < names.length; i += groupSize) {
+        const group = names.slice(i, i + groupSize);
+        output += `Csoport ${Math.floor(i / groupSize) + 1}: ${group.join(', ')}\n`;
+      }
+      document.getElementById('output').textContent = output;
+    }
+
+    function drawOne() {
+      const names = getNames();
+      if (names.length === 0) {
+        alert("Nincs megadva tanuló!");
+        return;
+      }
+      const chosen = names[Math.floor(Math.random() * names.length)];
+      document.getElementById('output').textContent = `🎯 Kisorsolt tanuló: ${chosen}`;
+    }
+  </script>
+</body>
+</html>
